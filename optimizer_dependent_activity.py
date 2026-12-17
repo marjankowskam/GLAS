@@ -32,12 +32,11 @@ def get_data(problem):
         x = np.linspace(0, 1, 50).reshape(-1, 1)
         y = np.sin(4*np.pi*x) + np.sin(7*np.pi*x) + 0.1*np.random.RandomState(SEED).randn(50, 1)
         return x, y
-    # Read only the embedded UCI CSV from the supplied notebook, without executing it.
-    notebook = json.loads((ROOT / "MY_regression_concrete_curvature.ipynb").read_text(encoding="utf-8"))
-    cell = next("".join(c["source"]) for c in notebook["cells"]
-                if "".join(c["source"]).startswith("CONCRETE_CSV = "))
-    csv = ast.literal_eval(ast.parse(cell).body[0].value)
-    data = np.loadtxt(StringIO(csv), delimiter=",", skiprows=1)
+
+    from ucimlrepo import fetch_ucirepo
+    dataset = fetch_ucirepo(id=165)
+    data = np.column_stack((dataset.data.features.values,
+                            dataset.data.targets.values))
     data = (data - data.mean(0)) / data.std(0)
     train = data[:-int(0.1*len(data))]
     return train[:, :-1], train[:, -1:]
@@ -138,7 +137,7 @@ def plot_activity(problem, curves):
     ax.legend(frameon=True, loc="lower right", fontsize=11)
     fig.tight_layout()
     for ext in ("png", "pdf"):
-        fig.savefig(FIGURE_OUT / f"activity_scores_{problem}.{ext}", dpi=300)
+        fig.savefig(FIGURE_OUT / f"optimizer_activity_scores_{problem}.{ext}", dpi=300)
     plt.close(fig)
 
 def run_problem(problem, cfg):
